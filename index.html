@@ -1,1 +1,1241 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Winex</title><p style="font:16px system-ui;margin:2rem">Setting up. Reload in a few minutes.</p></html>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Winex Tip Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a scorer's-table tool. One header band, three tabs, dense rows; numbers in mono, names in condensed type.
+     Every data table is a stack of flex rows with fixed column widths (the --c-, --g- and --p- tokens), so columns line
+     up from row to row and between the two teams. A row too wide for its box wraps onto a second line (the header row
+     wraps the same way), so nothing ever scrolls sideways. */
+  :root {
+    --bg: #f3f5f8; --panel: #ffffff; --fg: #141a22; --muted: #5a6575; --line: #dce1e8;
+    --accent: #c4500e; --accent-soft: #fbe9de; --good: #1d7a45; --warn: #a35f00; --bad: #b3261e; --edit: #fff5d6; --focus: #1b4fd1;
+    --inj-q-bg: #fbf1c7; --inj-q-fg: #7a5a00; --inj-d-bg: #fde3cc; --inj-d-fg: #8a3d00;
+    --inj-o-bg: #fadbd8; --inj-o-fg: #9b1c14; --inj-in-bg: #dcf2e3; --inj-in-fg: #1d6b3d;
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --maxw: 112rem;        /* page width cap */
+    --gap: .5rem;          /* between table columns */
+    --row: 2.75rem;        /* every player row of a team table: one line of values, a small word under some */
+    --sub: .7rem;          /* that small word: starter, if he plays, from 50%, my rating, floor */
+    --hit: 24px;           /* smallest control in a row (minutes box, plays/sits, note button) */
+    /* team tables (both teams use exactly these widths); the name column grows up to --c-name-max, a team at most --team-max */
+    --c-name: 11rem; --c-name-max: 16rem; --c-note: 2.25rem; --c-status: 8.75rem; --c-rating: 5.25rem; --c-min: 7rem; --c-pts: 4.25rem; --c-act: 4rem;
+    --team-max: 56rem;
+    /* games list */
+    --g-tip: 4.75rem; --g-game: 10.5rem; --g-line: 6rem; --g-num: 3.75rem; --g-notes: 14rem;
+    /* player values tab: the smallest widths; Player, Source and My note share what is left, so every column stays on one
+       line down to a window about 1024 px wide */
+    --p-name: 9rem; --p-team: 2.75rem; --p-num: 3.75rem; --p-rat: 6rem; --p-src: 7.5rem; --p-check: 5rem; --p-in: 4.25rem; --p-note: 5rem; --p-gap: .375rem;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0f1318; --panel: #171c23; --fg: #e6e9ee; --muted: #9aa4b2; --line: #2a313b;
+    --accent: #f08a4b; --accent-soft: #3a2416; --good: #5cc98a; --warn: #e3a64a; --bad: #f2867f; --edit: #3a3216; --focus: #7aa2ff;
+    --inj-q-bg: #3a3214; --inj-q-fg: #f0d27a; --inj-d-bg: #3d2614; --inj-d-fg: #f5b07a;
+    --inj-o-bg: #3d1a18; --inj-o-fg: #f5a29b; --inj-in-bg: #173322; --inj-in-fg: #8fdcae; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #0f1318; --panel: #171c23; --fg: #e6e9ee; --muted: #9aa4b2; --line: #2a313b;
+    --accent: #f08a4b; --accent-soft: #3a2416; --good: #5cc98a; --warn: #e3a64a; --bad: #f2867f; --edit: #3a3216; --focus: #7aa2ff;
+    --inj-q-bg: #3a3214; --inj-q-fg: #f0d27a; --inj-d-bg: #3d2614; --inj-d-fg: #f5b07a;
+    --inj-o-bg: #3d1a18; --inj-o-fg: #f5a29b; --inj-in-bg: #173322; --inj-in-fg: #8fdcae; color-scheme: dark; }
+  [hidden] { display: none !important; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45; margin: 0; }
+  .pv { max-width: var(--maxw); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem; margin: 0; letter-spacing: .01em; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 1.1rem; margin: 0; }
+  p { margin: 0; max-width: 62rem; }
+  .muted { color: var(--muted); font-size: .88rem; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .head { display: grid; gap: 8px; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .tabs button { font: 600 1rem var(--display); letter-spacing: .03em; text-transform: uppercase; background: none; color: var(--muted); border: 0; border-bottom: 3px solid transparent; padding: 8px 12px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .sub:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tt :focus-visible { outline-offset: -1px; }  /* in a team row the ring stays clear of the small word under it */
+  [data-tip] { cursor: help; }
+  tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .facts div { display: grid; }
+  .facts b { font-family: var(--mono); font-weight: 500; font-size: 1.15rem; }
+  .facts span { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+  /* tables: plain ones (How it works) wrap their text; data tables are .rows */
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th { text-align: left; font: 600 .74rem var(--body); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: bottom; background: var(--panel); }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .n { text-align: right; }
+  td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  table.rows, .rows > thead, .rows > tbody { display: block; }
+  .rows tr { display: flex; flex-wrap: wrap; column-gap: var(--gap); padding-inline: 8px; border-bottom: 1px solid var(--line); }
+  .rows th, .rows td { box-sizing: border-box; display: flex; align-items: center; gap: 2px 6px; flex: var(--grow, 0) 0 var(--w, auto); min-width: 0; padding: 6px 0; border: 0; }
+  .rows th { align-items: flex-end; text-wrap: balance; }
+  .rows .n { justify-content: flex-end; }
+  .rows td.empty { flex: 1 1 100%; justify-content: center; }
+  .scrollbox { max-height: 70vh; overflow-y: auto; }
+  .sticky > thead { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+
+  /* games list */
+  .g-tip { --w: var(--g-tip); white-space: nowrap; } .g-game { --w: var(--g-game); flex-wrap: wrap; } .g-line { --w: var(--g-line); white-space: nowrap; } .g-num { --w: var(--g-num); }
+  .g-notes { --w: var(--g-notes); --grow: 1; }
+  tr.game { cursor: pointer; }
+  tr.game:hover { background: var(--bg); }
+  tr.game.open { background: var(--accent-soft); }
+  .rows tr.more { padding-inline: 0; }
+  tr.more > td { flex: 1 1 100%; display: block; padding: 14px 0 18px; }
+  .gapbig { color: var(--accent); font-weight: 600; }
+  .pill { display: inline-block; font: 500 .72rem var(--body); text-transform: uppercase; letter-spacing: .04em; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill.quiet { border-color: transparent; padding-inline: 0; }
+  .pill.out { color: var(--bad); border-color: currentColor; }
+  .pill.q { color: var(--warn); border-color: currentColor; }
+  .pill.flag { color: var(--accent); border-color: currentColor; }
+  .pill.ed { color: var(--fg); background: var(--edit); border-color: var(--warn); }
+  /* Injury notes: ruled in (green), questionable (gold), doubtful (orange), out (red), in that order left to right. */
+  .injs { display: flex; flex-wrap: wrap; gap: 3px 4px; min-width: 0; }
+  .inj { display: inline-block; font-size: .82rem; padding: 0 6px; border-radius: 4px; white-space: nowrap; }
+  .inj.ruled_in { background: var(--inj-in-bg); color: var(--inj-in-fg); }
+  .inj.questionable { background: var(--inj-q-bg); color: var(--inj-q-fg); }
+  .inj.doubtful { background: var(--inj-d-bg); color: var(--inj-d-fg); }
+  .inj.out { background: var(--inj-o-bg); color: var(--inj-o-fg); }
+  /* Rest notes, before the injury notes: 2nd of a back-to-back, 3 in 4 and 4 in 6 in a warm color, 1st of a back-to-back
+     muted; the team's full rest text is the chip's title. */
+  .restchip { display: inline-block; font-size: .82rem; padding: 0 6px; border-radius: 4px; white-space: nowrap; box-shadow: inset 0 0 0 1px currentColor; }
+  .restchip.warm { color: var(--accent); }
+  .restchip.mild { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+
+  /* one game: both teams side by side when every column fits, else stacked; subgrid rows keep the headings, the
+     strength lines and the tables of the two teams level */
+  .gamepanel { display: grid; gap: 14px; min-width: 0; }
+  .teams2 { --act: 0rem; --cols: 5; display: grid; column-gap: 1.5rem; row-gap: 6px;
+    --team-min: calc(var(--c-name) + var(--c-note) + var(--c-status) + var(--c-rating) + var(--c-min) + var(--c-pts) + var(--act) + var(--cols) * var(--gap) + 16px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--team-min)), 1fr)); }
+  .teams2.has-act { --act: var(--c-act); --cols: 6; }
+  .team { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; max-width: var(--team-max); }
+  .team > .rows { margin-bottom: 18px; }
+  .tt td { height: var(--row); padding: 0 0 6px; }
+  .tt tbody tr:hover, #players-table tbody tr:hover { background: var(--bg); }
+  .c-name { --w: var(--c-name); --grow: 1; max-width: var(--c-name-max); } .c-note { --w: var(--c-note); justify-content: center; } .c-status { --w: var(--c-status); }
+  .c-rating { --w: var(--c-rating); } .c-min { --w: var(--c-min); } .c-pts { --w: var(--c-pts); } .c-act { --w: var(--c-act); }
+  tr.off { color: var(--muted); }
+  .v { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+  .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sub { position: absolute; top: 100%; left: 0; font: 500 var(--sub)/1.15 var(--body); letter-spacing: .02em; color: var(--muted); white-space: nowrap; }
+  .n .sub { left: auto; right: 0; }
+  .sub.ed { color: var(--fg); background: var(--edit); padding: 0 4px; border-radius: 3px; }
+  .c-status .sub { text-transform: uppercase; letter-spacing: .04em; }
+  .sub.warn { color: var(--warn); } .sub.bad { color: var(--bad); }
+  .chg { font: 600 .75rem var(--mono); color: var(--accent); }
+  .pick { font: 500 .8rem var(--body); min-height: var(--hit); padding: 1px 2px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg); max-width: 100%; }
+  .pick.warn { border-color: var(--warn); } .pick.bad { border-color: var(--bad); }
+  /* a note: an icon in the Note column, its text in one tooltip (hover, keyboard focus or tap) kept inside the window */
+  .tipbtn { width: var(--hit); height: var(--hit); padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: italic 600 .8rem/1 Georgia, serif; }
+  .tipbtn::before { content: "i"; }
+  .tipbtn:hover, .tipbtn[aria-describedby] { color: var(--fg); border-color: var(--muted); }
+  .tipbtn.tw { color: var(--accent); border-color: currentColor; }
+  #tip { box-sizing: border-box; position: fixed; z-index: 20; left: 0; top: 0; max-width: min(26rem, calc(100vw - 16px)); padding: 8px 10px; border-radius: 6px; background: var(--fg); color: var(--panel); font-size: .85rem; line-height: 1.4; box-shadow: 0 4px 16px rgb(0 0 0 / .2); pointer-events: none; overflow-wrap: anywhere; }
+
+  /* player values tab */
+  .p-name { --w: var(--p-name); --grow: 1; flex-wrap: wrap; } .p-team { --w: var(--p-team); } .p-num { --w: var(--p-num); }
+  .p-rat { --w: var(--p-rat); flex-wrap: wrap; } .p-src { --w: var(--p-src); --grow: 2; } .p-check { --w: var(--p-check); flex-wrap: wrap; }
+  .p-in { --w: var(--p-in); } .p-note { --w: var(--p-note); --grow: 1; }
+  #players-table { --gap: var(--p-gap); }
+  #players-table td { min-height: 2.5rem; }
+  .ph { display: inline-block; }  /* a phrase of the Source text: it breaks at a comma or a dot before it breaks inside */
+  tr.detail > td { flex: 1 1 100%; display: block; }
+  .btn.linkbtn { border: 0; padding: 0; background: none; font-weight: 600; text-align: left; }
+
+  input.cell { font: 500 .9rem var(--mono); width: 5.2rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg); text-align: right; }
+  .tt input.cell { box-sizing: border-box; width: 4.25rem; height: var(--hit); padding: 1px 4px; font-size: .85rem; }
+  /* no spinner arrows on the number boxes (Firefox shows them all the time); typing and the arrow keys still work */
+  input.cell[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  input.cell::-webkit-inner-spin-button, input.cell::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .p-in input.cell, .p-note input.cell { width: 100%; }
+  input.cell.text { text-align: left; font-family: var(--body); }
+  input.cell.edited { background: var(--edit); border-color: var(--warn); }
+  input.cell:disabled { opacity: .6; }
+  .breakdown { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9rem; }
+  .note { border-left: 3px solid var(--accent); padding: 6px 10px; background: var(--bg); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; }
+  .btn { font: 600 .85rem var(--body); padding: 5px 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+  .search { font: 500 .95rem var(--body); padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--fg); min-width: 0; width: 16rem; max-width: 100%; }
+  select.search { width: auto; }
+  .md h2, .md h3 { margin-top: 10px; }
+  .md p, .md ul { margin: 6px 0; }
+  .md ul { padding-left: 1.2em; }
+  .md code { font-family: var(--mono); font-size: .88em; background: var(--bg); padding: 0 3px; border-radius: 3px; }
+  .md table { margin: 6px 0; }
+  .md, .note, .breakdown { overflow-wrap: break-word; }
+  /* a How it works table with many columns turns sideways (its rows become columns) when the panel is narrow */
+  .md { container-type: inline-size; }
+  @container (width < 48rem) { .md table.wide { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--ncols), auto); } .md table.wide tr { display: contents; } }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .status { min-height: 1.2em; font-size: .85rem; color: var(--muted); }
+  .status.err { color: var(--bad); }
+  details.why summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
+  @media (prefers-reduced-motion: no-preference) { tr.game { transition: background .12s; } }
+  /* the top bar every page of this server shares (home.py nav() and NAV_CSS, reports.SHELL carry the same) */
+  nav.site { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 600; font-size: 1rem; letter-spacing: .04em; text-transform: uppercase; }
+  nav.site .brand { color: var(--accent); font-weight: 700; margin-right: 4px; }
+  nav.site a { color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; padding: 8px 0 6px; }
+  nav.site a:hover { color: var(--fg); }
+  nav.site a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+  nav.site .ext { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-left: auto; }
+  nav.site a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* public page: the Coming up tab (the schedule's games; rest and ESPN's injury report under each game) */
+  .g-rec { --w: 10rem; color: var(--muted); } .g-our { --w: 5.5rem; justify-content: flex-end; }
+  .rows tr.cg.has-inj { border-bottom: 0; }
+  .rows tr.cinj > td { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 0 8px; }
+  .cinj .injs b { font: 600 .82rem var(--body); margin-right: 2px; }
+  .inj.dtd { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  #view-coming a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  #view-coming a:hover { text-decoration: underline; }
+</style>
+
+<div class="pv">
+  <nav class="site" aria-label="Winex Tip Sheet"><span class="brand">Winex Tip Sheet</span></nav>
+  <header class="head">
+    <h1>Winex Tip Sheet</h1>
+    <div class="controls" id="night-bar">
+      <label for="night-pick">Night</label>
+      <select class="search" id="night-pick"><option value="">Tonight</option></select>
+      <span class="muted" id="night-note"></span>
+    </div>
+    <p class="muted" id="subtitle">Every player's value as Winex uses it, and a line guess for every game tonight built from those players and their projected minutes. Edit any number to see what changes: your edits stay in this browser only.</p>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-lines" aria-selected="true" data-tab="lines">Tonight's lines</button>
+      <button type="button" role="tab" id="tab-players" aria-selected="false" data-tab="players">Player values</button>
+      <button type="button" role="tab" id="tab-how" aria-selected="false" data-tab="how">How it works</button>
+      <button type="button" role="tab" id="tab-coming" aria-selected="false" data-tab="coming">Coming up</button>
+    </nav>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </header>
+
+  <section id="view-lines" class="panel-stack" style="display:grid; gap:14px;">
+    <div class="panel">
+      <div class="facts" id="lines-facts"><div><b>…</b><span>Loading tonight's games</span></div></div>
+      <p class="muted" id="lines-backtest" style="margin-top:10px;"></p>
+    </div>
+    <div class="panel">
+      <h2>Tonight's games</h2>
+      <p class="muted">Home spread. Gap = ours minus posted (negative = we like the home team more than the book). Click a game to see and edit both rotations. A probable, questionable or doubtful player shows his minutes if he plays next to his chance<span id="chances-used"></span>; the line counts those minutes times the chance. Typing his minutes changes his minutes if he plays; 0 rules him out. Set him to Plays or Sits to see where the minutes go (the minutes model's own rotation for that case) and how the line moves. For such a player, "Line pts if out" is the move from tonight's line, which already counts him at his chance; his full plays-vs-sits swing is bigger (set him to Plays, then Sits, to see it).</p>
+      <div class="tablebox"><table id="games-table" class="rows"><tbody><tr><td class="empty">Tonight's games will appear here once the page connects.</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="view-players" hidden style="display:grid; gap:14px;">
+    <div class="panel" style="display:grid; gap:10px;">
+      <div class="controls">
+        <input class="search" id="p-search" type="search" placeholder="Search a player" aria-label="Search players">
+        <select class="search" id="p-team" aria-label="Team"><option value="">All teams</option></select>
+        <label><input type="checkbox" id="p-flagged"> Flagged only</label>
+        <label><input type="checkbox" id="p-edited"> My edits only</label>
+        <label><input type="checkbox" id="p-priced" checked> Priced players only</label>
+      </div>
+      <p class="muted" id="p-help">Rating = points per 100 possessions vs an average player. Tonight's line guess never uses a rating below the floor shown on the player (−4, judged from 12 seasons of results); your own rating always wins. If out = how many points Winex moves the line when he sits a whole game. Type in "My rating" or "My minutes" and the "If out" number recalculates; click a name for where the numbers come from.</p>
+    </div>
+    <div class="panel">
+      <div class="tablebox scrollbox"><table id="players-table" class="rows sticky"><tbody><tr><td class="empty">Players will appear here once the page connects.</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="view-how" hidden style="display:grid; gap:14px;">
+    <div class="panel md" id="how-formula"><p class="muted">How Winex values a player will appear here.</p></div>
+    <div class="panel md" id="how-model"><p class="muted">How the line guess works will appear here.</p></div>
+  </section>
+  <section id="view-coming" hidden style="display:grid; gap:14px;">
+    <div class="panel"><p class="muted" id="coming-note">The schedule will appear here once the page connects.</p></div>
+    <div id="coming-days" style="display:grid; gap:14px;"></div>
+  </section>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+// Public page (make_public_copy.py): window.claude.use("db") answers from the files publish_public.py keeps in a secret
+// GitHub gist (pointer.json, night_<date>.json, schedule.json), with the calls the page makes: doc(path).get / set /
+// delete / onSnapshot and collection(path).get / onSnapshot, the same answers as the local page's server. The key (the
+// gist id) is the part of the link after # (#<id> or #k=<id>), remembered in this browser once it has loaded. Every file
+// is checked against its sha256 before it is used. New data is looked for every 3 minutes while the page is in view;
+// listeners fire again when it arrives. While nothing is loaded and GitHub's API cannot be asked (its hourly limit, or no
+// answer), the newest files come from the gist's own address instead (no API limit there), so the page still opens.
+// Every request has a time limit. edits/* and minute_edits/* stay in this browser (localStorage). ?date=YYYY-MM-DD shows
+// that night; no date shows the pointer's default night. Any other capability (e.g. "user") is null.
+(() => {
+  const OWNER = "aejonesleggo", API = "https://api.github.com", RAW = "https://gist.githubusercontent.com", BRAND = "Winex Tip Sheet";
+  const KEEP = 'winex.v1.';
+  const POLL = 180000, FRESH = 60000, RETRY = 30000, SHORT = 30000, LONG = 90000;  // SHORT, LONG: request time limits
+  const PAST = 'A past night: each game as it stood at its tip, with the result once it is final. Ours and Gap use your edits as they are now; the result shows your line at tip when your edits then moved it.';
+  const DATE = /^\d{4}-\d{2}-\d{2}$/, SHA = /^[0-9a-f]{64}$/, SEG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+  const $ = (id) => document.getElementById(id);
+  const ls = {
+    get: (k) => { try { return localStorage.getItem(KEEP + k); } catch (e) { return null; } },
+    put: (k, v) => localStorage.setItem(KEEP + k, v),  // throws when the browser refuses (full, private mode): the save says so
+    del: (k) => localStorage.removeItem(KEEP + k),
+    list: (prefix) => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(KEEP + prefix)) out.push(k.slice(KEEP.length)); } } catch (e) {} return out.sort(); },
+  };
+
+  // ---------- the key ----------
+  // the first run of exactly 32 hex characters after the # (#<id>, #k=<id>; a "." or ")" pasted after it does no harm)
+  const keyOf = (hash) => { let h = String(hash || '').replace(/^#/, ''); try { h = decodeURIComponent(h); } catch (e) {} const m = /(?:^|[^0-9a-f])([0-9a-f]{32})(?![0-9a-f])/i.exec(h); return m ? m[1].toLowerCase() : null; };
+  const linkKey = keyOf(location.hash);  // remembered once it has loaded (check), so a mistyped link never replaces a good key
+  const KEY = linkKey || (/^[0-9a-f]{32}$/.test(ls.get('key') || '') ? ls.get('key') : null);
+  const WANT = DATE.test(new URLSearchParams(location.search).get('date') || '') ? new URLSearchParams(location.search).get('date') : '';
+
+  // ---------- dates and times (ET) ----------
+  const ET = 'America/New_York';
+  const parts = (ms, o) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ET, ...o }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  const ymd = (ms) => { const p = parts(ms, { year: 'numeric', month: '2-digit', day: '2-digit' }); return `${p.year}-${p.month}-${p.day}`; };
+  const slateDay = () => ymd(Date.now() - 6 * 3600000);  // the desk's rule: the ET date of now minus 6 hours
+  const addDays = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const dayName = (d) => { const t = new Date(`${d}T12:00:00Z`), f = (o) => t.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' }); return `${f({ weekday: 'short' })} ${f({ month: 'short' })} ${f({ day: 'numeric' })}`; };
+  const clock = (ms) => { const p = parts(ms, { hour: 'numeric', minute: '2-digit', hour12: true }); return `${p.hour}:${p.minute} ${p.dayPeriod} ET`; };
+  // a build's stamp ("2026-12-13 20:42 ET") as "8:42 PM ET", with the day when it is not the night's own date
+  const stamp = (s, night) => { const m = /^(\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})/.exec(String(s || '')); if (!m) return String(s || '—'); const h = +m[2], t = `${h % 12 || 12}:${m[3]} ${h < 12 ? 'AM' : 'PM'} ET`; return m[1] === night ? t : `${dayName(m[1])}, ${t}`; };
+  const nightLabel = (n, today) => (n.kind === 'preview' ? `Preview · ${dayName(n.date)}` : n.date === today ? `Tonight · ${dayName(n.date)}`
+    : n.date === addDays(today, -1) ? `Last night · ${dayName(n.date)}` : dayName(n.date));
+
+  // ---------- GitHub: the newest version of the gist, then its files ----------
+  class Problem extends Error { constructor(kind, msg, until) { super(msg); this.kind = kind; this.until = until || 0; } }
+  // one request and its whole answer within ms (a request that never ended would hold up every later check)
+  async function get(url, opts, ms) {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    let t = 0;
+    const late = new Promise((_, no) => { t = setTimeout(() => { no(new Problem('net', 'GitHub took too long to answer')); if (ac) ac.abort(); }, ms); });
+    try {
+      const r = await Promise.race([fetch(url, ac ? { ...opts, signal: ac.signal } : opts), late]);
+      return { r, buf: await Promise.race([r.arrayBuffer(), late]) };
+    } catch (e) { throw e instanceof Problem ? e : new Problem('net', 'no answer from GitHub'); } finally { clearTimeout(t); }
+  }
+  const utf8 = (buf) => new TextDecoder('utf-8').decode(buf);
+  async function api(path) {
+    const { r, buf } = await get(API + path, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }, SHORT);
+    if (r.ok) { try { return JSON.parse(utf8(buf)); } catch (e) { throw new Problem('net', 'a broken answer from GitHub'); } }
+    const left = r.headers.get('x-ratelimit-remaining'), reset = +r.headers.get('x-ratelimit-reset'), after = +r.headers.get('retry-after');
+    if ((r.status === 403 || r.status === 429) && (left === '0' || after > 0)) {
+      throw new Problem('limit', "GitHub's limit", left === '0' && reset > 0 ? reset * 1000 : Date.now() + (after > 0 ? after * 1000 : POLL));
+    }
+    throw new Problem(r.status === 404 ? 'nokey' : 'net', `GitHub answered ${r.status}`);
+  }
+  const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  // a file of the gist at a version (never changes there), or with version null its newest copy: no API call, so no API
+  // limit, but GitHub may serve a copy up to 5 minutes old, so a file that does not match the pointer waits for the next try
+  async function raw(version, file, sha, ms) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file)) throw new Problem('bad', 'an odd file name');
+    const { r, buf } = await get(`${RAW}/${OWNER}/${KEY}/raw/${version ? `${version}/` : ''}${file}`, version ? {} : { cache: 'no-store' }, ms);
+    if (!r.ok) throw new Problem(r.status === 404 && !version && file === 'pointer.json' ? 'nokey' : 'net', `GitHub answered ${r.status}`);
+    if (sha !== null) {
+      if (!(window.crypto && crypto.subtle)) throw new Problem('bad', 'this browser cannot check the data');
+      if (hex(await crypto.subtle.digest('SHA-256', buf)) !== sha) throw new Problem('bad', version ? 'a file did not match its check' : 'GitHub is still updating its copy');
+    }
+    try { return JSON.parse(utf8(buf)); } catch (e) { throw new Problem('bad', 'a file that is not JSON'); }
+  }
+
+  // D: what is loaded. Only the shown night's file and schedule.json are fetched, each only when its sha256 changes.
+  const D = { version: null, pointer: null, nights: [], night: null, entry: null, data: null, nightSha: null, sched: null, schedSha: null,
+    gone: false, checked: 0, tried: 0, until: 0, fails: 0, msg: null };
+  const okNight = (n) => n && typeof n === 'object' && DATE.test(n.date) && typeof n.file === 'string' && SHA.test(n.sha256 || '');
+  async function take(version) {
+    const p = await raw(version, 'pointer.json', null, SHORT);
+    const nights = (p && Array.isArray(p.nights) ? p.nights : []).filter(okNight);
+    if (!nights.length) throw new Problem('empty', 'nothing published yet');
+    const find = (d) => nights.find((n) => n.date === d);
+    const entry = (WANT && find(WANT)) || find(p.default_night) || nights[nights.length - 1];
+    let data = D.data, sched = D.sched, schedSha = D.schedSha, whole = true;
+    if (entry.date !== D.night || entry.sha256 !== D.nightSha) {
+      data = await raw(version, entry.file, entry.sha256, LONG);
+      if (!data || typeof data !== 'object' || typeof data.docs !== 'object' || typeof data.collections !== 'object' || !data.docs || !data.collections) throw new Problem('bad', 'not a night file');
+    }
+    const sf = p.schedule;
+    if (sf && typeof sf.file === 'string' && SHA.test(sf.sha256 || '') && sf.sha256 !== D.schedSha) {
+      try { sched = await raw(version, sf.file, sf.sha256, LONG); schedSha = sf.sha256; } catch (e) { whole = false; }  // the lines never wait on the schedule
+    }
+    const moved = D.night !== null && entry.date !== D.night;
+    Object.assign(D, { pointer: p, nights, night: entry.date, entry, data, nightSha: entry.sha256, sched, schedSha, gone: !!WANT && !find(WANT) });
+    if (whole) D.version = version;  // else the next check fetches what is still missing
+    return moved;
+  }
+
+  let busy = false, timer = null, loaded = null;
+  const first = new Promise((res) => { loaded = res; });
+  async function check() {
+    if (busy || !KEY) return;
+    busy = true; D.tried = Date.now();
+    try {
+      // the newest version from GitHub's API; while its limit holds, it is not asked again
+      let v = null, held = D.until > Date.now() ? new Problem('limit', "GitHub's limit", D.until) : null;
+      if (!held) {
+        try {
+          const list = await api(`/gists/${KEY}/commits?per_page=1`);
+          v = Array.isArray(list) && list[0] && typeof list[0].version === 'string' ? list[0].version : '';
+          if (!/^[0-9a-f]{40,64}$/.test(v)) throw new Problem('bad', 'no version from GitHub');
+          D.until = 0;
+        } catch (e) {
+          if (!(e instanceof Problem) || (e.kind !== 'limit' && e.kind !== 'net')) throw e;
+          held = e;
+          if (e.kind === 'limit') D.until = e.until;
+        }
+      }
+      // loaded: what is shown stays until GitHub answers again. Nothing loaded yet: the newest files from the gist's own address.
+      if (held && D.data) throw held;
+      const fresh = held ? true : v !== D.version, moved = fresh ? await take(held ? null : v) : false;
+      D.checked = Date.now(); D.fails = 0;
+      if (linkKey && ls.get('key') !== linkKey) { try { ls.put('key', linkKey); } catch (e) {} }
+      say(D.until > Date.now() ? `Live updates paused until ${clock(D.until)} (GitHub's limit).` : null, true);
+      paint();
+      if (fresh) refresh(() => true, moved);
+      loaded();
+    } catch (e) {
+      const p = e instanceof Problem ? e : new Problem('bad', 'an error on this page');
+      D.fails += 1;
+      const next = clock(nextAt());
+      say(p.kind === 'limit' && D.data ? `Live updates paused until ${clock(D.until)} (GitHub's limit).`
+        : p.kind === 'nokey' ? 'No data found for this link. Open the full link again (it ends with # and a long code).'
+          : p.kind === 'empty' ? `Nothing is published yet. This page looks again at ${next}.`
+            : D.data ? `Could not check for new data (${p.message}). Showing what was loaded; trying again in 3 minutes.`
+              : `Could not load the data yet (${p.message}). Trying again at ${next}.`, true);
+    } finally { busy = false; plan(); }
+  }
+  // the next check: every 3 minutes while the page is in view; while nothing has loaded, every 30 s for the first tries
+  // (GitHub's limit does not stop those: they read the gist's own address); once loaded, just after GitHub's limit resets
+  const nextAt = () => (D.data && D.until > Date.now() ? D.until + 1000 : D.tried + (!D.data && D.fails > 0 && D.fails < 5 ? RETRY : POLL));
+  function plan() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (document.visibilityState !== 'hidden') check(); }, Math.max(1000, nextAt() - Date.now()));
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !KEY || busy) return;
+    if (!(D.data && D.until > Date.now()) && Date.now() - D.tried > FRESH) check(); else plan();
+  });
+  // a status line of this shim's own; cleared only while it still shows (the page writes its own lines there too)
+  function say(msg, err) {
+    const s = $('status');
+    if (msg) { s.textContent = msg; s.classList.toggle('err', !!err); D.msg = msg; return; }
+    if (D.msg !== null && s.textContent === D.msg) { s.textContent = ''; s.classList.remove('err'); }
+    D.msg = null;
+  }
+
+  // ---------- window.claude.use('db') ----------
+  const OWN = ['edits', 'minute_edits'];
+  const own = (path) => OWN.includes(path.split('/')[0]);
+  const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+  const stored = (k) => { try { const v = JSON.parse(ls.get(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+  function answer(kind, path) {
+    const segs = path.split('/');
+    if (own(path)) {
+      if (kind === 'doc') { const v = segs.length === 2 && SEG.test(segs[1]) ? stored(path) : null; return { exists: v !== null, data: v }; }
+      const n = path.length + 1;
+      return { docs: segs.length === 1 ? ls.list(path + '/').map((k) => ({ id: k.slice(n), data: stored(k) })).filter((d) => d.data !== null && SEG.test(d.id)) : [] };
+    }
+    const docs = D.data ? D.data.docs : null, cols = D.data ? D.data.collections : null;
+    if (kind === 'doc') {
+      if (has(docs, path)) return { exists: docs[path] != null, data: docs[path] ?? null };
+      const parent = segs.slice(0, -1).join('/');
+      const col = has(cols, parent) && Array.isArray(cols[parent]) ? cols[parent] : [];
+      const hit = col.find((x) => Array.isArray(x) && x[0] === segs[segs.length - 1] && x[1] && typeof x[1] === 'object');
+      return hit ? { exists: true, data: hit[1] } : { exists: false, data: null };
+    }
+    const col = has(cols, path) && Array.isArray(cols[path]) ? cols[path] : [];
+    return { docs: col.filter((x) => Array.isArray(x) && x[1] && typeof x[1] === 'object').map((x) => ({ id: String(x[0]), data: x[1] })) };
+  }
+  const docSnap = (path, b) => ({ id: path.split('/').pop(), exists: !!b.exists, data: () => (b.exists ? b.data : undefined) });
+  const colSnap = (b) => { const docs = (b.docs || []).map((d) => ({ id: d.id, exists: true, data: () => d.data })); return { docs, size: docs.length, empty: !docs.length, forEach: (f) => docs.forEach(f) }; };
+  const listeners = new Set();
+  // give a listener its answer when it changed (a fresh copy each time, so the page can never change what is loaded)
+  function feed(l, force) {
+    if (!l.active || (!D.data && !own(l.path))) return;
+    const text = JSON.stringify(answer(l.kind, l.path));
+    if (!force && text === l.last) return;
+    l.last = text;
+    const b = JSON.parse(text);
+    try { l.next(l.kind === 'doc' ? docSnap(l.path, b) : colSnap(b)); } catch (e) { console.error(e); }
+  }
+  // after new data: every listener whose answer changed; after a move to another night: config/current first (the page
+  // then asks for that night's games), then every other listener, changed or not (the minute edits follow the night)
+  function refresh(which, moved) {
+    const ls2 = [...listeners].filter(which);
+    if (!moved) { ls2.forEach((l) => feed(l, false)); return; }
+    ls2.filter((l) => l.path === 'config/current').forEach((l) => feed(l, true));
+    ls2.filter((l) => l.path !== 'config/current').forEach((l) => feed(l, true));
+  }
+  function listen(kind, path, next, error) {
+    const l = { kind, path: String(path), next, error, active: true, last: null };
+    listeners.add(l);
+    queueMicrotask(() => feed(l, false));
+    return () => { l.active = false; listeners.delete(l); };
+  }
+  const coded = (code, msg) => Object.assign(new Error(msg), { code });
+  const writable = (path) => { const s = path.split('/'); if (s.length !== 2 || !OWN.includes(s[0]) || !SEG.test(s[1])) throw coded('permission_denied', 'only edits/<id> and minute_edits/<id> can be changed'); return s[0]; };
+  const docRef = (path) => ({
+    id: path.split('/').pop(), path,
+    get: async () => docSnap(path, JSON.parse(JSON.stringify(answer('doc', path)))),
+    set: async (data) => {
+      const coll = writable(path);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw coded('bad_request', 'a document is a JSON object');
+      ls.put(path, JSON.stringify(data));
+      refresh((l) => l.path.split('/')[0] === coll, false);
+    },
+    delete: async () => { const coll = writable(path); ls.del(path); refresh((l) => l.path.split('/')[0] === coll, false); },
+    onSnapshot: (next, error) => listen('doc', path, next, error),
+  });
+  const colRef = (path) => ({
+    id: path.split('/').pop(), path, doc: (id) => docRef(`${path}/${id}`),
+    get: async () => colSnap(JSON.parse(JSON.stringify(answer('collection', path)))),
+    onSnapshot: (next, error) => listen('collection', path, next, error),
+  });
+  const db = { doc: docRef, collection: colRef };
+  window.claude = { use: async (name) => { if (name !== 'db' || !KEY) return null; await first; return db; } };
+  // an edit made in another tab of this browser shows here too
+  window.addEventListener('storage', (e) => { if (e.key === null || String(e.key).startsWith(KEEP)) refresh((l) => own(l.path), false); });
+
+  // ---------- the night picker ----------
+  const bar = $('night-bar'), sel = $('night-pick'), note = $('night-note');
+  bar.hidden = true;
+  const drawn = { nights: '', coming: '' };  // what the picker and Coming up show now (redrawn only when it changes)
+  sel.addEventListener('change', () => { const d = sel.value; location.href = location.pathname + (d && D.pointer && d !== D.pointer.default_night ? `?date=${d}` : '') + location.hash; });
+  function paint() {
+    const today = slateDay();
+    const list = D.nights.slice();
+    if (D.night && !list.some((n) => n.date === D.night)) list.unshift({ date: D.night, kind: D.data && D.data.kind });
+    const opts = list.map((n) => [nightLabel(n, today), n.date]), sig = JSON.stringify([opts, D.night]);
+    if (sig !== drawn.nights) {
+      sel.replaceChildren(...opts.map(([label, d]) => new Option(label, d, d === D.night, d === D.night)));
+      sel.value = D.night;
+      drawn.nights = sig;
+    }
+    bar.hidden = false;
+    const kind = (D.data && D.data.kind) || (D.entry && D.entry.kind), upd = (D.data && D.data.updated) || (D.entry && D.entry.updated);
+    note.textContent = (D.gone ? `${dayName(WANT)} is no longer on this page. ` : '') + (kind === 'preview'
+      ? `Preview built ${stamp(upd, D.night)} from the latest player values and injury news. The full build (the morning's player values and Claude's minutes calls) replaces it at about 10:30 AM ET.`
+      : D.night < today ? PAST : `Updated ${stamp(upd, D.night)}. Checked for new data ${clock(D.checked)}.`);
+    document.title = WANT ? `${BRAND} · ${dayName(D.night)}` : BRAND;
+    const csig = JSON.stringify([D.schedSha, D.nightSha, today, D.night, D.nights.map((n) => n.date), D.pointer && D.pointer.default_night]);
+    if (csig !== drawn.coming) { renderComing(today); drawn.coming = csig; }
+  }
+
+  // ---------- Coming up (schedule.json) ----------
+  const TEAM_CODE = { UTAH: 'UTA', GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', WSH: 'WAS' };
+  const tc = (t) => TEAM_CODE[t] || String(t ?? '');
+  const tcText = (s) => String(s ?? '').replace(/\b(UTAH|GS|NO|NY|SA|WSH)\b/g, (m) => TEAM_CODE[m]);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids) if (c != null) n.append(c);
+    return n;
+  };
+  const int = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  // the same words as the lines tab's rest line and chips
+  function restText(d) {
+    // the game before or after: "played at DEN" / "hosted DEN" ("played DEN in Mexico City" at a neutral site)
+    const where = (x, past) => (!x || typeof x !== 'object' || !x.opp ? ''
+      : x.neutral === true ? `${past ? 'played' : 'plays'} ${tc(x.opp)}${x.city ? ` in ${x.city}` : ''}`
+        : `${x.home ? (past ? 'hosted' : 'hosts') : (past ? 'played at' : 'plays at')} ${tc(x.opp)}`);
+    const prev = where(d.prev, true), next = where(d.next, false), days = int(d.days_rest), out = [];
+    if (d.second_of_b2b === true) out.push(`2nd night of a back-to-back${prev ? `, ${prev} last night` : ''}`);
+    else if (days != null && days >= 0) out.push(`${days} day${days === 1 ? '' : 's'} rest`);
+    if (d.first_of_b2b === true) out.push(`1st night of a back-to-back${next ? `, ${next} tomorrow` : ''}`);
+    if (int(d.games_last_4) >= 3) out.push(`${d.games_last_4} games in 4 nights`);
+    if (int(d.games_last_6) >= 4) out.push(`${d.games_last_6} games in 6 nights`);
+    if (int(d.road_game) >= 2) out.push(`road trip game ${d.road_game}`);
+    else if (int(d.home_game) >= 2) out.push(`home stand game ${d.home_game}`);
+    return out.join(' · ');
+  }
+  function restChips(rest, t) {
+    const d = rest && typeof rest === 'object' && rest[t] && typeof rest[t] === 'object' ? rest[t] : null;
+    if (!d) return [];
+    const title = restText(d) || null, out = [];
+    const label = d.second_of_b2b === true ? '2nd of B2B' : int(d.games_last_4) >= 3 ? '3 in 4' : int(d.games_last_6) >= 4 ? '4 in 6' : d.first_of_b2b === true ? '1st of B2B' : null;
+    if (label) out.push(el('span', { class: `restchip ${label === '1st of B2B' ? 'mild' : 'warm'}`, text: `${tc(t)} ${label}`, title }));
+    if (int(d.days_rest) >= 2) out.push(el('span', { class: 'restchip mild', text: `${tc(t)} ${d.days_rest} days rest`, title }));
+    return out;
+  }
+  // ESPN's injury report for a team: Out, Doubtful, Questionable, Day-To-Day (then anything else), ESPN's comment on hover
+  const INJ = [['out', 'out'], ['doubtful', 'doubtful'], ['questionable', 'questionable'], ['day-to-day', 'dtd']];
+  function injChips(t) {
+    const all = D.sched && D.sched.injuries && typeof D.sched.injuries === 'object' ? D.sched.injuries[t] : null;
+    const rank = (s) => { const i = INJ.findIndex(([k]) => k === String(s || '').toLowerCase()); return i < 0 ? INJ.length : i; };
+    return (Array.isArray(all) ? all : []).filter((i) => i && typeof i === 'object' && i.player).map((i, n) => ({ i, n, r: rank(i.status) }))
+      .sort((a, b) => a.r - b.r || a.n - b.n)
+      .map(({ i, r }) => el('span', { class: `inj ${r < INJ.length ? INJ[r][1] : 'dtd'}`, text: `${i.player} ${String(i.status || '').toLowerCase()}`.trim(), title: i.short || null }));
+  }
+  const signed = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}`;
+  function ourLine(night) {
+    const a = el('a', { href: location.pathname + (D.pointer && night === D.pointer.default_night ? '' : `?date=${night}`) + location.hash, text: 'Our line' });
+    if (night === D.night) a.addEventListener('click', (e) => { e.preventDefault(); const b = $('tab-lines'); if (b) b.click(); window.scrollTo(0, 0); });
+    return a;
+  }
+  // the posted line the shown night's build has for this game (the lines tab's own number), or null
+  function nightLine(g) {
+    const col = D.data && D.night && g.night === D.night ? D.data.collections[`slates/${D.night}/games`] : null;
+    const doc = (Array.isArray(col) ? col : []).map((x) => (Array.isArray(x) ? x[1] : null))
+      .find((x) => x && typeof x === 'object' && x.espn_event != null && String(x.espn_event) === String(g.event));
+    return doc && doc.posted && typeof doc.posted === 'object' ? doc.posted : null;
+  }
+  function gameRows(g) {
+    const home = String(g.home || ''), away = String(g.away || '');
+    const rec = g.records && typeof g.records === 'object' ? g.records : {};
+    // "other": ESPN has the game postponed, canceled, suspended or forfeited. No line, total or rest for it then.
+    const off = g.status === 'other', started = g.status === 'in' || g.status === 'post';
+    const offText = String(g.status_text || '').trim();
+    // the posted line: ESPN's; without one (ESPN drops it once a game starts), the shown night's build's
+    const o = !off && g.odds && typeof g.odds === 'object' ? g.odds : null, b = !off && !o ? nightLine(g) : null;
+    const line = off ? '' : o && int(o.home_spread) != null ? `${tc(home)} ${signed(o.home_spread)}` : o && o.details ? tcText(o.details)
+      : b && int(b.home_spread) != null ? `${tc(home)} ${signed(b.home_spread)}` : b && b.details ? tcText(b.details) : started ? '—' : 'no line yet';
+    const total = o ? int(o.total) : b ? int(b.total) : null, book = o ? o.provider : b ? b.book : null;
+    const sc = started && g.score && typeof g.score === 'object' && int(g.score.home) != null && int(g.score.away) != null ? g.score : null;
+    const when = off ? offText || String(g.tip_et || '') : started ? String(g.status_text || g.tip_et || '') : String(g.tip_et || '');
+    const where = [g.venue, g.city].filter((x) => typeof x === 'string' && x).join(', ');
+    const inj = [away, home].map((t) => ({ t, chips: injChips(t) })).filter((x) => x.chips.length);
+    const tr = el('tr', { class: 'cg' + (inj.length ? ' has-inj' : '') },
+      el('td', { class: 'g-tip', text: when }),
+      el('td', { class: 'g-game' }, el('b', { text: `${tc(away)} at ${tc(home)}`, title: where || null }),
+        off ? el('span', { class: 'pill out', text: offText ? offText.toLowerCase() : 'off' }) : null,
+        sc ? el('span', { class: 'pill', text: `${g.status === 'post' ? 'final' : 'now'} ${sc.away}-${sc.home}` }) : null,
+        g.neutral === true ? el('span', { class: 'pill', text: 'neutral site' }) : null),
+      el('td', { class: 'g-rec', text: [away, home].filter((t) => typeof rec[t] === 'string').map((t) => `${tc(t)} ${rec[t]}`).join(', ') }),
+      el('td', { class: 'g-line num', text: line, title: book ? String(book) : null }),
+      el('td', { class: 'g-num n', text: total != null ? total.toFixed(1) : '' }),
+      el('td', { class: 'g-notes' }, el('div', { class: 'injs' }, ...(off ? [] : [...restChips(g.rest, away), ...restChips(g.rest, home)]))),
+      el('td', { class: 'g-our' }, typeof g.night === 'string' && D.nights.some((n) => n.date === g.night) ? ourLine(g.night) : null));
+    const more = inj.length ? el('tr', { class: 'cinj' }, el('td', {}, ...inj.map(({ t, chips }) => el('div', { class: 'injs' }, el('b', { text: tc(t) }), ...chips)))) : null;
+    return [tr, more];
+  }
+  function roles(t) {
+    t.setAttribute('role', 'table');
+    t.querySelectorAll('thead, tbody').forEach((x) => x.setAttribute('role', 'rowgroup'));
+    t.querySelectorAll('tr').forEach((x) => x.setAttribute('role', 'row'));
+    t.querySelectorAll('th').forEach((x) => x.setAttribute('role', 'columnheader'));
+    t.querySelectorAll('td').forEach((x) => x.setAttribute('role', 'cell'));
+  }
+  function renderComing(today) {
+    const box = $('coming-days'), cnote = $('coming-note');
+    const sc = D.sched;
+    if (!sc || typeof sc !== 'object' || !Array.isArray(sc.days)) { cnote.textContent = 'The schedule is not available yet.'; box.replaceChildren(); return; }
+    const src = sc.sources && typeof sc.sources === 'object' ? sc.sources : {}, failed = [];
+    if (typeof src.injuries === 'string' && src.injuries.startsWith('failed')) failed.push(`injuries (${src.injuries})`);
+    Object.entries(src.scoreboard && typeof src.scoreboard === 'object' ? src.scoreboard : {}).forEach(([d, v]) => {
+      if (typeof v === 'string' && v.startsWith('failed') && DATE.test(d)) failed.push(`${dayName(d)} (${v})`);
+    });
+    cnote.textContent = `Schedule, posted lines and injuries as of ${sc.generated_et || 'an unknown time'}. The injury statuses here are ESPN's own report; Tonight's lines use the build's own status rules.${failed.length ? ` Not refreshed: ${failed.join('; ')}.` : ''}`;
+    box.replaceChildren(...sc.days.filter((d) => d && typeof d === 'object' && DATE.test(d.date)).map((day) => {
+      const games = (Array.isArray(day.games) ? day.games : []).filter((g) => g && typeof g === 'object');
+      const head = day.date === today ? `Tonight · ${dayName(day.date)}` : day.date === addDays(today, -1) ? `Last night · ${dayName(day.date)}` : dayName(day.date);
+      const p = el('div', { class: 'panel', 'data-date': day.date }, el('h2', { text: head }));
+      if (!games.length) { p.append(el('p', { class: 'muted', text: 'No games.' })); return p; }
+      const t = el('table', { class: 'rows coming' });
+      t.append(el('thead', {}, el('tr', {}, ...[['Tip (ET)', 'g-tip'], ['Game', 'g-game'], ['Records', 'g-rec'], ['Posted', 'g-line'], ['Total', 'g-num n'], ['Rest', 'g-notes'], ['', 'g-our']]
+        .map(([h, c]) => el('th', { class: c, text: h })))));
+      const tb = el('tbody');
+      games.slice().sort((a, b) => String(a.tip_utc || '').localeCompare(String(b.tip_utc || ''))).forEach((g) => gameRows(g).forEach((r) => { if (r) tb.append(r); }));
+      t.append(tb); roles(t); p.append(t);
+      return p;
+    }));
+  }
+
+  if (KEY) check();
+})();
+</script>
+<script>
+(() => {
+  const S = { cfg: null, current: null, slate: null, players: new Map(), teams: [], edits: new Map(), games: [], mEdits: new Map(), open: null, canWrite: true, db: null };
+  const $ = (id) => document.getElementById(id);
+  // Injury chips for the games table. "Ruled in" = available/probable now after being questionable or doubtful
+  // (status "ruled_in", or a `was` field from the injury refresh).
+  const INJ_ORDER = { ruled_in: 0, questionable: 1, doubtful: 2, out: 3 };
+  const injKind = (i) => {
+    const s = String(i.status || '').toLowerCase().replace(/[\s-]+/g, '_');
+    const was = String(i.was || '').toLowerCase();
+    if (s === 'ruled_in' || (['available', 'probable', 'active'].includes(s) && ['questionable', 'doubtful'].includes(was))) return 'ruled_in';
+    return s in INJ_ORDER ? s : null;
+  };
+  const injChips = (list, lead) => {
+    const box = document.createElement('div');
+    box.className = 'injs';
+    (lead || []).forEach((c) => { if (c) box.append(c); });  // the rest chips come first
+    (list || []).map((i) => ({ i, k: injKind(i) })).filter((x) => x.k).sort((a, b) => INJ_ORDER[a.k] - INJ_ORDER[b.k])
+      .forEach(({ i, k }) => {
+        const s = document.createElement('span');
+        s.className = `inj ${k}`;
+        s.textContent = `${i.player} ${k === 'ruled_in' ? 'in' : k}`;
+        if (i.espn_report) s.title = i.espn_report;
+        box.append(s);
+      });
+    return box;
+  };
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids) if (c != null) n.append(c);
+    return n;
+  };
+  const num = (v) => (v === '' || v == null || Number.isNaN(+v) ? null : +v);
+  const f1 = (v) => (v == null ? '' : (+v).toFixed(1));
+  const f2 = (v) => (v == null ? '' : (+v).toFixed(2));
+  const sg = (v, d = 1) => (v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d));
+  // Team codes shown as the NBA's three letters (ESPN uses UTAH, GS, NO, NY, SA, WSH); data keys stay ESPN's.
+  const TEAM_CODE = { UTAH: 'UTA', GS: 'GSW', NO: 'NOP', NY: 'NYK', SA: 'SAS', WSH: 'WAS' };
+  const tc = (t) => TEAM_CODE[t] || t;
+  const tcText = (s) => String(s ?? '').replace(/\b(UTAH|GS|NO|NY|SA|WSH)\b/g, (m) => TEAM_CODE[m]);
+  // Every line is shown as the home team's spread, posted and ours alike.
+  const spread = (team, v) => (v == null ? '' : `${tc(team)} ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`);
+  const status = (msg, err) => { const s = $('status'); s.textContent = msg || ''; s.classList.toggle('err', !!err); };
+  // Rest (owner 2026-12-14): one chip per team in the Notes column (before the injury chips) and one line under each
+  // team's heading in the game panel. From the game's rest_detail (the public page's schedule) when it has the team, else
+  // from home_b2b / away_b2b and the build's rest texts ("... first night of a back-to-back"). Missing fields show nothing.
+  const restDetail = (g, t) => { const d = g.rest_detail && typeof g.rest_detail === 'object' ? g.rest_detail[t] : null; return d && typeof d === 'object' ? d : null; };
+  const restNote = (g, t) => (g.rest && typeof g.rest === 'object' && typeof g.rest[t] === 'string' ? g.rest[t] : '');
+  const int = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  function restText(g, t) {
+    const d = restDetail(g, t);
+    if (!d) return tcText(restNote(g, t));
+    // the game before or after: "played at DEN" / "hosted DEN" ("played DEN in Mexico City" at a neutral site)
+    const where = (x, past) => (!x || typeof x !== 'object' || !x.opp ? ''
+      : x.neutral === true ? `${past ? 'played' : 'plays'} ${tc(x.opp)}${x.city ? ` in ${x.city}` : ''}`
+        : `${x.home ? (past ? 'hosted' : 'hosts') : (past ? 'played at' : 'plays at')} ${tc(x.opp)}`);
+    const prev = where(d.prev, true), next = where(d.next, false), days = int(d.days_rest), parts = [];
+    if (d.second_of_b2b === true) parts.push(`2nd night of a back-to-back${prev ? `, ${prev} last night` : ''}`);
+    else if (days != null && days >= 0) parts.push(`${days} day${days === 1 ? '' : 's'} rest`);
+    if (d.first_of_b2b === true) parts.push(`1st night of a back-to-back${next ? `, ${next} tomorrow` : ''}`);
+    if (int(d.games_last_4) >= 3) parts.push(`${d.games_last_4} games in 4 nights`);
+    if (int(d.games_last_6) >= 4) parts.push(`${d.games_last_6} games in 6 nights`);
+    if (int(d.road_game) >= 2) parts.push(`road trip game ${d.road_game}`);
+    else if (int(d.home_game) >= 2) parts.push(`home stand game ${d.home_game}`);
+    return parts.join(' · ');
+  }
+  // the one chip a team gets, the most tiring first: 2nd of B2B, 3 in 4, 4 in 6, then 1st of B2B (muted)
+  function restChip(g, t) {
+    if (!t) return null;
+    const d = restDetail(g, t), note = restNote(g, t);
+    let label = null;
+    if (d) label = d.second_of_b2b === true ? '2nd of B2B' : int(d.games_last_4) >= 3 ? '3 in 4' : int(d.games_last_6) >= 4 ? '4 in 6' : d.first_of_b2b === true ? '1st of B2B' : null;
+    else if ((t === g.home && g.home_b2b === true) || (t === g.away && g.away_b2b === true) || /second night of a back-to-back/i.test(note)) label = '2nd of B2B';
+    else if (/first night of a back-to-back/i.test(note)) label = '1st of B2B';
+    return label ? el('span', { class: `restchip ${label === '1st of B2B' ? 'mild' : 'warm'}`, text: `${tc(t)} ${label}`, title: restText(g, t) || null }) : null;
+  }
+
+  // ---------- notes: the text of a [data-tip] button shows on hover, keyboard focus or tap, in one tooltip kept inside the window ----------
+  const tip = $('tip');
+  let tipFor = null;
+  function showTip(b) {
+    if (tipFor && tipFor !== b) tipFor.removeAttribute('aria-describedby');
+    tipFor = b; tip.textContent = b.dataset.tip; tip.hidden = false; b.setAttribute('aria-describedby', 'tip');
+    const r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8))}px`;
+    tip.style.top = `${r.bottom + 6 + h <= vh - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h)}px`;
+  }
+  function hideTip() { if (tipFor) tipFor.removeAttribute('aria-describedby'); tipFor = null; tip.hidden = true; }
+  const tipOf = (e) => (e.target instanceof Element ? e.target.closest('[data-tip]') : null);
+  document.addEventListener('pointerover', (e) => { const b = tipOf(e); if (b && e.pointerType === 'mouse') showTip(b); });
+  document.addEventListener('pointerout', (e) => { const b = tipOf(e); if (b && b === tipFor && e.pointerType === 'mouse' && document.activeElement !== b) hideTip(); });
+  document.addEventListener('focusin', (e) => { const b = tipOf(e); if (b) showTip(b); });
+  document.addEventListener('focusout', (e) => { if (tipFor && e.target === tipFor) hideTip(); });
+  document.addEventListener('click', (e) => { const b = tipOf(e); if (b) showTip(b); else if (tipFor) hideTip(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tipFor) hideTip(); });
+  window.addEventListener('scroll', () => { if (tipFor) showTip(tipFor); }, { passive: true, capture: true });
+  window.addEventListener('resize', () => { if (tipFor) hideTip(); });
+
+  // ---------- tabs ----------
+  const TABS = ['lines', 'players', 'how', 'coming'];
+  function showTab(t) {
+    if (!TABS.includes(t)) t = 'lines';
+    TABS.forEach((x) => { $('view-' + x).hidden = x !== t; $('tab-' + x).setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+    // public page: the part of the link after # is its key, so picking a tab never changes the address
+  }
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  showTab((location.hash || '').slice(1));
+
+  // ---------- Winex value (player page) ----------
+  function scaleAt(r) {
+    const k = (S.cfg && S.cfg.winex_value && S.cfg.winex_value.scale_knots) || [];
+    if (!k.length) return null;
+    if (r <= k[0][0]) return k[0][1];
+    if (r >= k[k.length - 1][0]) return k[k.length - 1][1];
+    for (let i = 1; i < k.length; i++) if (r <= k[i][0]) { const [x0, y0] = k[i - 1], [x1, y1] = k[i]; return y0 + (y1 - y0) * (r - x0) / (x1 - x0); }
+    return null;
+  }
+  function winexValue(r, m) {
+    const rep = S.cfg && S.cfg.winex_value ? S.cfg.winex_value.replacement : -2.8;
+    const s = scaleAt(r); if (s == null || r == null || m == null) return null;
+    const v = s * (r - rep) * m / 48;
+    // Owner ruling 2026-10-23: a player ruled out never moves the line toward his own team (on once the database says so)
+    return S.cfg && S.cfg.winex_value && S.cfg.winex_value.floor_at_zero ? Math.max(0, v) : v;
+  }
+
+  // ---------- line math (tonight) ----------
+  const C = () => (S.cfg && S.cfg.model && S.cfg.model.constants) || {};
+  const floorOf = () => { const f = C().rating_floor; return f == null ? null : +f; };
+  function ratingOf(row) {
+    const e = S.edits.get(String(row.player_id));
+    if (e && num(e.rating) != null) return num(e.rating);
+    let r = row.rating != null ? +row.rating : (C().fallback_rating_if_none ?? -2);
+    const fl = floorOf();
+    if (fl != null && r < fl) r = fl;
+    return r;
+  }
+  const floored = (r) => { const fl = floorOf(); return fl != null && r != null && +r < fl; };
+  // Owner request 2026-10-27: a probable / questionable / doubtful player shows his minutes if he plays; the line counts
+  // those minutes times his chance of playing (same math as before). A typed number is his minutes if he plays.
+  const chanceOf = (r, tw) => { const c = num(tw && r.p_play_with_tweaks != null ? r.p_play_with_tweaks : r.p_play); return c != null && c > 0 && c < 1 ? c : 1; };
+  // Owner request 2026-10-27: set an uncertain player to "plays" or "sits" to see where the minutes go. The minutes
+  // model saves every plays/sits combination (team.scenarios, keyed by espn_id); a toggle keeps the combinations that
+  // match it and re-weights them by their chances, so with no toggle the minutes are exactly the listed ones.
+  const scenariosOf = (g, side, useTweaks) => { const sc = g.teams[side].scenarios; return sc ? ((useTweaks && sc.with_tweaks) || sc.base || null) : null; };
+  const togglesOf = (g) => ((S.mEdits.get(g.game_id) || {}).in_out) || {};
+  const unsureIn = (set) => (set ? new Set(set.flatMap((c) => c.plays.concat(c.sits))) : null);
+  // the saved toggles that still apply: the team has saved combinations and the player is uncertain in them (a later
+  // refresh can clear him; the saved toggle then waits, unused, until Reset)
+  const liveToggles = (g, useTweaks) => {
+    const io = togglesOf(g), out = {};
+    for (const t of Object.keys(g.teams)) {
+      const inSet = unsureIn(scenariosOf(g, t, useTweaks));
+      if (!inSet) continue;
+      for (const p of g.teams[t].players) { const pid = String(p.player_id); if (io[pid] && inSet.has(String(p.espn_id))) out[pid] = io[pid]; }
+    }
+    return out;
+  };
+  function minutesFor(g, side, useTweaks, ignoreToggles) {
+    const rows = g.teams[side].players;
+    const key = useTweaks ? 'minutes_with_tweaks' : 'base_minutes';
+    const held = ((S.mEdits.get(g.game_id) || {}).minutes) || {};
+    const io = ignoreToggles ? {} : liveToggles(g, useTweaks);
+    const m = new Map(rows.map((r) => [String(r.player_id), Math.max(0, +(r[key] ?? r.base_minutes ?? 0))]));
+    const set = scenariosOf(g, side, useTweaks);
+    const want = set ? rows.filter((r) => io[String(r.player_id)]).map((r) => [String(r.espn_id), io[String(r.player_id)] === 'in']) : [];
+    if (want.length) {
+      const match = set.filter((c) => want.every(([e, plays]) => (plays ? c.plays : c.sits).includes(e)));
+      const tot = match.reduce((a, c) => a + c.chance, 0);
+      if (tot > 0) rows.forEach((r) => m.set(String(r.player_id), match.reduce((a, c) => a + c.chance * (c.minutes[String(r.espn_id)] || 0), 0) / tot));
+    }
+    const total = C().team_minutes ?? 240, ceil = C().room_ceiling ?? 36, cap = C().max_player_minutes ?? 42;
+    // f = the share of his minutes the line counts: his chance if he is uncertain and not toggled, else 1. Typed
+    // minutes, the room left and the cap all apply to his minutes if he plays.
+    const fOf = new Map(rows.map((r) => [String(r.player_id), io[String(r.player_id)] ? 1 : chanceOf(r, useTweaks)]));
+    const hold = new Set();
+    rows.forEach((r) => {
+      const pid = String(r.player_id), v = num(held[pid]);
+      if (io[pid] === 'out') { m.set(pid, 0); hold.add(pid); return; }
+      if (v != null) { m.set(pid, Math.min(cap, Math.max(0, v)) * fOf.get(pid)); hold.add(pid); }
+    });
+    if (!hold.size) return m;
+    let free = rows.map((r) => String(r.player_id)).filter((id) => !hold.has(id) && m.get(id) > 0);
+    for (let it = 0; it < 12 && free.length; it++) {
+      const sum = [...m.values()].reduce((a, b) => a + b, 0);
+      const delta = total - sum;
+      if (Math.abs(delta) < 1e-6) break;
+      let rooms = free.map((id) => { const f = fOf.get(id); return f * Math.max(0, ceil - m.get(id) / f); });
+      let rs = rooms.reduce((a, b) => a + b, 0);
+      if (rs <= 0) { rooms = free.map(() => 1); rs = free.length; }
+      const next = [];
+      free.forEach((id, i) => {
+        let v = m.get(id) + delta * rooms[i] / rs;
+        const capF = cap * fOf.get(id);
+        if (v <= 0) v = 0; else if (v >= capF) v = capF; else next.push(id);
+        m.set(id, v);
+      });
+      free = next;
+    }
+    return m;
+  }
+  function guess(g, ignoreToggles) {
+    const me = S.mEdits.get(g.game_id) || {};
+    const useTweaks = me.use_tweaks === true;
+    const sides = Object.keys(g.teams);
+    const home = sides.find((t) => g.teams[t].side === 'home'), away = sides.find((t) => g.teams[t].side === 'away');
+    const str = {}, mins = {};
+    for (const t of [home, away]) {
+      const mm = minutesFor(g, t, useTweaks, ignoreToggles); mins[t] = mm;
+      str[t] = g.teams[t].players.reduce((a, r) => a + (mm.get(String(r.player_id)) || 0) / 48 * ratingOf(r), 0);
+    }
+    const pace = (g.pace && g.pace.expected) || C().league_pace || 100;
+    const raw = (str[home] - str[away]) * pace / 100;
+    const homePart = g.neutral ? 0 : (C().home_edge ?? 0);
+    const restPart = (C().rest_edge ?? 0) * ((g.away_b2b ? 1 : 0) - (g.home_b2b ? 1 : 0));
+    const margin = (C().scale ?? 1) * raw + homePart + restPart;
+    const sp = -margin;
+    const posted = g.posted && g.posted.home_spread != null ? +g.posted.home_spread : null;
+    return { home, away, str, mins, pace, raw, playerPart: (C().scale ?? 1) * raw, homePart, restPart, spread: sp, gap: posted == null ? null : sp - posted, posted, useTweaks };
+  }
+
+  // ---------- lines tab ----------
+  function renderLinesHead() {
+    const cur = S.current || {}, m = (S.cfg && S.cfg.model) || {}, bt = m.backtest || {};
+    const facts = $('lines-facts'); facts.replaceChildren();
+    const fact = (b, s) => facts.append(el('div', {}, el('b', { text: b }), el('span', { text: s })));
+    fact(cur.slate_date || '—', 'Slate');
+    fact(String(S.games.length), 'Games');
+    const fetched = S.games.find((g) => g.posted && g.posted.fetched);
+    fact(fetched ? fetched.posted.book || 'DraftKings' : '—', 'Posted lines' + (fetched ? ` · ${fetched.posted.fetched}` : ''));
+    fact(cur.players_as_of || '—', 'Player values as of');
+    $('lines-backtest').textContent = bt.plain || '';
+    // the chances in the help line come from the night's own build (slates/<date> chances_used), so each night reads
+    // the numbers its line counted (questionable 50% / doubtful 15% before 2026-11-09's change to 45% / 5%)
+    const ch = (S.slate && S.slate.chances_used) || {};
+    const pct = ['probable', 'questionable', 'doubtful'].map((k) => { const v = num(ch[k]); return v != null && v > 0 && v < 1 ? `${Math.round(v * 100)}%` : null; });
+    $('chances-used').textContent = pct.every(Boolean) ? ` (${pct.join(', ')})` : '';
+  }
+  function renderGames() {
+    const t = $('games-table'); t.replaceChildren();
+    if (!S.games.length) { t.append(el('tbody', {}, el('tr', {}, el('td', { class: 'empty', text: 'No games loaded for this slate yet.' })))); return; }
+    const hd = el('tr', {}, ...[['Tip (ET)', 'g-tip'], ['Game', 'g-game'], ['Posted', 'g-line'], ['Ours', 'g-line'], ['Gap', 'g-num n'], ['Total', 'g-num n'], ['Pace', 'g-num n'], ['Notes', 'g-notes']].map(([h, c]) => el('th', { class: c, text: h })));
+    t.append(el('thead', {}, hd));
+    const tb = el('tbody'); t.append(tb);
+    const games = S.games.slice().sort((a, b) => String(a.tip_utc).localeCompare(String(b.tip_utc)));
+    for (const g of games) {
+      const r = guess(g);
+      const me = S.mEdits.get(g.game_id) || {};
+      const edited = Object.keys(me.minutes || {}).length > 0 || Object.keys(liveToggles(g, me.use_tweaks === true)).length > 0 || me.use_tweaks === true || g.teams[r.home].players.concat(g.teams[r.away].players).some((p) => S.edits.has(String(p.player_id)) && num(S.edits.get(String(p.player_id)).rating) != null);
+      const tr = el('tr', { class: 'game' + (S.open === g.game_id ? ' open' : ''), tabindex: '0', 'aria-expanded': S.open === g.game_id ? 'true' : 'false' },
+        el('td', { class: 'g-tip', text: (g.tip_et || '').replace(' ET', '') }),
+        el('td', { class: 'g-game' }, el('b', { text: tcText(g.label) }), edited ? el('span', { class: 'pill ed', text: 'edited' }) : null,
+          g.result ? el('span', { class: 'pill', text: `final ${g.result.away_score}-${g.result.home_score}` }) : null),
+        el('td', { class: 'g-line num', text: g.posted && r.posted != null ? spread(r.home, r.posted) : (g.posted ? tcText(g.posted.details) : '—') }),
+        el('td', { class: 'g-line num', text: spread(r.home, r.spread) }),
+        el('td', { class: 'g-num n' + (r.gap != null && Math.abs(r.gap) >= 2 ? ' gapbig' : ''), text: sg(r.gap, 1) }),
+        el('td', { class: 'g-num n', text: g.posted && g.posted.total != null ? f1(g.posted.total) : '' }),
+        el('td', { class: 'g-num n', text: f1(r.pace) }),
+        el('td', { class: 'g-notes' }, injChips(g.injuries, [restChip(g, r.away), restChip(g, r.home)])));
+      const toggle = () => { S.open = S.open === g.game_id ? null : g.game_id; renderGames(); };
+      tr.addEventListener('click', toggle);
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      tb.append(tr);
+      if (S.open === g.game_id) tb.append(el('tr', { class: 'more' }, el('td', { colspan: '8' }, gamePanel(g, r))));
+    }
+    roles(t);
+  }
+  // the data tables are flex rows (CSS), so give them their table roles explicitly for screen readers
+  function roles(t) {
+    t.setAttribute('role', 'table');
+    t.querySelectorAll('thead, tbody').forEach((x) => x.setAttribute('role', 'rowgroup'));
+    t.querySelectorAll('tr').forEach((x) => x.setAttribute('role', 'row'));
+    t.querySelectorAll('th').forEach((x) => x.setAttribute('role', 'columnheader'));
+    t.querySelectorAll('td').forEach((x) => x.setAttribute('role', 'cell'));
+  }
+  function gamePanel(g, r) {
+    const me = S.mEdits.get(g.game_id) || {};
+    const wrap = el('div', { class: 'gamepanel', id: 'panel-' + g.game_id });
+    const bd = el('div', { class: 'breakdown' },
+      el('span', {}, 'Our line ', el('b', { class: 'num', text: spread(r.home, r.spread) })),
+      el('span', {}, 'Posted ', el('b', { class: 'num', text: g.posted ? `${r.posted != null ? spread(r.home, r.posted) : tcText(g.posted.details)} (${g.posted.book}, ${g.posted.fetched})` : '—' })),
+      el('span', {}, 'Players ', el('b', { class: 'num', text: sg(r.playerPart, 2) })),
+      el('span', {}, 'Home edge ', el('b', { class: 'num', text: sg(r.homePart, 2) })),
+      el('span', {}, 'Rest ', el('b', { class: 'num', text: sg(r.restPart, 2) })),
+      el('span', {}, `Pace ${f1(r.pace)}`));
+    const r0 = Object.keys(liveToggles(g, r.useTweaks)).length ? guess(g, true) : null;
+    if (r0) bd.append(el('span', {}, 'At the listed chances ', el('b', { class: 'num', text: spread(r0.home, r0.spread) })));
+    wrap.append(bd);
+    // Local page: which build this game is from, and the result once the game is final
+    if (g.as_of) wrap.append(el('p', { class: 'muted', text: asOfText(g.as_of) }));
+    if (g.result) wrap.append(resultBlock(g, r));
+    const ctl = el('div', { class: 'controls' });
+    const tw = el('input', { type: 'checkbox', id: 'tw-' + g.game_id });
+    tw.checked = me.use_tweaks === true; tw.disabled = !S.canWrite;
+    tw.addEventListener('change', () => { saveGame(g.game_id, { use_tweaks: tw.checked }); tw.blur(); });
+    ctl.append(el('label', { for: 'tw-' + g.game_id }, tw, "Use Claude's matchup and coach tweaks"));
+    const reset = el('button', { type: 'button', class: 'btn', text: 'Reset minutes and plays/sits' });
+    reset.disabled = !S.canWrite || (!Object.keys(me.minutes || {}).length && !Object.keys(me.in_out || {}).length);
+    reset.addEventListener('click', () => { saveGame(g.game_id, { minutes: {}, in_out: {} }); reset.blur(); });
+    ctl.append(reset);
+    wrap.append(ctl);
+    if (g.coach_note && g.coach_note.text) wrap.append(el('div', { class: 'note' }, el('div', { class: 'muted', text: g.coach_note.label || "Claude guess" }), el('p', { text: g.coach_note.text })));
+    // a past night's actual minutes get their own column (both teams, so the two tables keep one grid)
+    const hasAct = [r.away, r.home].some((t) => g.teams[t].players.some((p) => p.actual_minutes != null));
+    const teams = el('div', { class: 'teams2' + (hasAct ? ' has-act' : '') });
+    for (const t of [r.away, r.home]) teams.append(teamTable(g, t, r, r0, hasAct));
+    wrap.append(teams);
+    const inj = (g.injuries || []);
+    if (inj.length) {
+      const d = el('details', { class: 'why' }, el('summary', { text: `Injury report (${inj.length})` }));
+      const ul = el('ul'); inj.forEach((i) => ul.append(el('li', { text: `${tc(i.team)} ${i.player}: ${i.status}${i.p_play != null ? ` (chance ${Math.round(i.p_play * 100)}%)` : ''}. ${i.espn_report || ''}` })));
+      d.append(ul); wrap.append(d);
+    }
+    return wrap;
+  }
+  const ago = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`);
+  const rel = (m) => (m == null ? '' : m >= 0 ? `${ago(m)} before tip` : `${ago(-m)} after tip`);
+  function asOfText(a) {
+    const r = a.minutes_before_tip == null ? '' : `, ${rel(a.minutes_before_tip)}`;
+    const name = a.build === 'morning' ? 'the morning build' : a.build;
+    if (a.final_before_tip) return `Last build before tip: ${name}, made ${a.time_et}${r}.`;
+    if (a.tipped) return `No build before tip: this is the first build, ${name}, made ${a.time_et}${r}.`;
+    return `As of ${a.time_et}${r} (${a.build}, the latest).`;
+  }
+  // the line this page works out with the edits (ratings, minutes, plays/sits, tweaks) kept at the game's tip
+  function lineAtTip(g) {
+    const a = g.at_tip; if (!a) return null;
+    const keep = [S.edits, S.mEdits];
+    S.edits = new Map(Object.entries(a.edits || {}));
+    S.mEdits = new Map(a.minute_edit ? [[g.game_id, a.minute_edit]] : []);
+    try { return guess(g).spread; } finally { [S.edits, S.mEdits] = keep; }
+  }
+  function resultBlock(g, r) {
+    const x = g.result, home = x.home, away = x.away, p = x.posted;
+    const cov = (c) => (c == null ? '' : Math.abs(c) < 0.005 ? 'push' : `${tc(c > 0 ? home : away)} covered by ${Math.abs(c).toFixed(1)}`);
+    const fetched = p && p.fetched_et ? `, fetched ${p.fetched_et}${p.fetched_minutes_before_tip != null ? `, ${rel(p.fetched_minutes_before_tip)}` : ''}` : '';
+    const box = el('div', { class: 'breakdown note' },
+      el('span', {}, `${x.status || 'Final'} `, el('b', { class: 'num', text: `${tc(away)} ${x.away_score}, ${tc(home)} ${x.home_score}` })),
+      el('span', {}, 'Posted in that build ', el('b', { class: 'num', text: p ? (p.home_spread != null ? spread(home, p.home_spread) : tcText(p.details)) : '—' }), p ? ` (${p.book}${fetched}): ${cov(x.posted_cover)}` : null),
+      el('span', {}, 'Our line in that build ', el('b', { class: 'num', text: x.ours_home_spread != null ? spread(home, x.ours_home_spread) : '—' }), x.ours_home_spread != null ? ` (before your edits): ${cov(x.ours_cover)}` : null));
+    const mine = lineAtTip(g);
+    if (mine != null && x.ours_home_spread != null && Math.abs(mine - x.ours_home_spread) >= 0.05) box.append(el('span', {}, 'Your line at tip ', el('b', { class: 'num', text: spread(home, mine) }), ` (your edits then): ${cov(x.home_margin + mine)}`));
+    // the line this page works out now (your edits, plays/sits or the tweaks) when it is not the one above
+    const ref = mine != null ? mine : x.ours_home_spread;
+    if (r.spread != null && ref != null && Math.abs(r.spread - ref) >= 0.05) box.append(el('span', {}, 'This page now ', el('b', { class: 'num', text: spread(home, r.spread) }), `: ${cov(x.home_margin + r.spread)}`));
+    return box;
+  }
+  function teamTable(g, t, r, r0, hasAct) {
+    const team = g.teams[t];
+    const held = ((S.mEdits.get(g.game_id) || {}).minutes) || {};
+    const io = liveToggles(g, r.useTweaks), set = scenariosOf(g, t, r.useTweaks), inSet = unsureIn(set);
+    const box = el('div', { class: 'team' });
+    // the heading and the team's rest line are one block, so the two teams' rows (subgrid) stay level
+    const rest = restText(g, t);
+    box.append(el('div', {}, el('h3', { text: `${tc(t)} (${team.side})${team.coach ? ' · ' + team.coach : ''}` }), rest ? el('p', { class: 'muted', text: rest }) : null));
+    const someUnsure = team.players.some((p) => chanceOf(p, r.useTweaks) < 1 && !io[String(p.player_id)]);
+    const picked = team.players.filter((p) => io[String(p.player_id)]).map((p) => `${p.name} ${io[String(p.player_id)] === 'in' ? 'plays' : 'sits'}`);
+    box.append(el('p', { class: 'muted', text: `Strength ${sg(r.str[t], 2)} = sum of minutes/48 × rating. Minutes total ${f1([...r.mins[t].values()].reduce((a, b) => a + b, 0))}${someUnsure ? ', with each probable, questionable or doubtful player counted as his minutes if he plays times his chance' : ''}.${picked.length ? ` Showing: ${picked.join(', ')}; the small numbers show how much each other player's minutes moved (minutes if he plays for a probable, questionable or doubtful player).` : ''}` }));
+    const tbl = el('table', { class: 'rows tt' });
+    const cols = [['Player', 'c-name'], ['Note', 'c-note'], ['Status', 'c-status'], ['Rating', 'c-rating n'], ['Minutes', 'c-min'], ['Line pts if out', 'c-pts n']].concat(hasAct ? [['Actual', 'c-act n']] : []);
+    tbl.append(el('thead', {}, el('tr', {}, ...cols.map(([h, c]) => el('th', { class: c, text: h })))));
+    const tb = el('tbody'); tbl.append(tb);
+    const rows = team.players.slice().sort((a, b) => (r.mins[t].get(String(b.player_id)) || 0) - (r.mins[t].get(String(a.player_id)) || 0));
+    // each cell holds one value; under some values a small word (.sub) that never changes the row's height. A word with
+    // an explanation shows it in the note tooltip (hover, keyboard focus or tap).
+    const sub = (text, cls, tip) => el('span', { class: 'sub' + (cls ? ' ' + cls : ''), text, 'data-tip': tip, 'aria-description': tip, tabindex: tip ? '0' : null });
+    const fl = floorOf();
+    for (const p of rows) {
+      const pid = String(p.player_id), mins = r.mins[t].get(pid) || 0;
+      const e = S.edits.get(pid);
+      const st = p.status || 'available';
+      const stc = st === 'out' ? 'bad' : ['questionable', 'doubtful'].includes(st) ? 'warn' : '';
+      const inp = el('input', { class: 'cell' + (held[pid] != null ? ' edited' : ''), type: 'number', step: '0.5', min: '0', max: '48', inputmode: 'decimal', 'aria-label': `${p.name} minutes`, id: `m-${g.game_id}-${pid}` });
+      const c = chanceOf(p, r.useTweaks);
+      const tg = inSet && inSet.has(String(p.espn_id)) ? (io[pid] || '') : null;
+      // minutes if he plays: the listed number moved by any real change (typed minutes, toggles, tweaks), so it never
+      // jumps on rounding alone; mins / c when the tweaks change his chance or the field is missing
+      const sameChance = !r.useTweaks || p.p_play_with_tweaks == null || +p.p_play_with_tweaks === +p.p_play;
+      const shown = tg === 'out' ? 0 : tg === 'in' ? mins
+        : c < 1 ? (held[pid] != null ? num(held[pid]) : (p.minutes_if_plays != null && sameChance ? +p.minutes_if_plays + (mins - (+p.base_minutes || 0)) / c : mins / c)) : mins;
+      inp.value = shown ? (Math.round(shown * 10) / 10).toString() : '0';
+      if (c < 1 && !tg) inp.setAttribute('aria-label', `${p.name} minutes if he plays`);
+      inp.disabled = !S.canWrite || tg === 'out';
+      inp.addEventListener('change', () => { const v = num(inp.value); const next = { ...held }; if (v == null) delete next[pid]; else next[pid] = v; saveGame(g.game_id, { minutes: next }); });
+      let pick = null;
+      if (tg != null) {
+        pick = el('select', { class: 'pick' + (stc ? ' ' + stc : ''), 'aria-label': `${p.name}: plays or sits` },
+          el('option', { value: '', text: `${Math.round(c * 100)}% chance` }), el('option', { value: 'in', text: 'Plays' }), el('option', { value: 'out', text: 'Sits' }));
+        pick.value = tg; pick.disabled = !S.canWrite;
+        pick.addEventListener('change', () => { const next = { ...io }; if (pick.value) next[pid] = pick.value; else delete next[pid]; saveGame(g.game_id, { in_out: next }); pick.blur(); });
+      }
+      // change from the listed chances, on the same footing as the number shown (minutes if he plays for an untoggled
+      // uncertain player); none on a player set to plays or sits (his plays/sits label says it)
+      const d = r0 && tg !== 'in' && tg !== 'out' ? (mins - (r0.mins[t].get(pid) || 0)) / c : 0;
+      const under = tg === 'out' ? 'sits' : tg === 'in' ? 'plays' : c < 1 ? 'if he plays' : null;
+      const note = p.tweak_minutes ? `${sg(p.tweak_minutes, 1)} min: ${p.tweak_reason || ''}` : (p.injury_note || '');
+      tb.append(el('tr', { class: mins ? '' : 'off' },
+        el('td', { class: 'c-name' }, el('span', { class: 'v' }, el('span', { class: 'nm', text: p.name }), p.starter === 'yes' ? sub('starter') : null)),
+        el('td', { class: 'c-note' }, note ? el('button', { type: 'button', class: 'tipbtn' + (p.tweak_minutes ? ' tw' : ''), 'data-tip': note, 'aria-label': `Note on ${p.name}`, 'aria-description': note }) : null),
+        el('td', { class: 'c-status' }, pick ? el('span', { class: 'v' }, pick, sub(st, stc))
+          : el('span', { class: 'pill' + (st === 'out' ? ' out' : stc ? ' q' : st === 'available' ? ' quiet' : ''), text: st + (c < 1 ? ` ${Math.round(c * 100)}%` : '') })),
+        el('td', { class: 'c-rating n' }, el('span', { class: 'v' }, el('span', { text: sg(ratingOf(p), 2) }),
+          e && num(e.rating) != null ? sub('my rating', 'ed', `Your own rating, typed in "My rating" on the Player values tab. It replaces Winex's rating${p.rating == null ? '' : floored(p.rating) ? ` (${sg(+p.rating, 2)}; the line would use the floor, ${sg(fl, 2)})` : ` (${sg(+p.rating, 2)})`} on every night until you clear it.`)
+            : (floored(p.rating) ? sub(`floor, was ${sg(+p.rating, 1)}`, null, `The line guess never uses a rating below the floor (${sg(fl, 1)}), so it uses ${sg(fl, 2)} for him, not ${sg(+p.rating, 2)}.`) : null))),
+        el('td', { class: 'c-min' }, el('span', { class: 'v' }, inp, under ? sub(under) : null), Math.abs(d) >= 0.1 ? el('span', { class: 'chg', text: sg(d, 1) }) : null),
+        el('td', { class: 'c-pts n' }, el('span', { class: 'v' }, el('span', { text: p.line_points_if_ruled_out != null ? f2(p.line_points_if_ruled_out) : '' }),
+          c < 1 && p.line_points_if_ruled_out != null ? sub(`from ${Math.round(c * 100)}%`) : null)),
+        hasAct ? el('td', { class: 'c-act n' }, p.actual_minutes != null ? el('span', { class: 'v', title: p.actual_status || null }, el('span', { text: f1(p.actual_minutes) }),
+          p.actual_status && p.actual_status !== 'played' ? sub(p.actual_status === 'not in box score' ? 'not in box' : 'DNP') : null) : null) : null));
+    }
+    roles(tbl);
+    box.append(tbl);
+    return box;
+  }
+
+  // ---------- players tab ----------
+  let pRows = new Map();
+  function filtered() {
+    const q = $('p-search').value.trim().toLowerCase(), team = $('p-team').value;
+    const fl = $('p-flagged').checked, ed = $('p-edited').checked, pr = $('p-priced').checked;
+    return [...S.players.values()].filter((p) =>
+      (!q || String(p.name).toLowerCase().includes(q)) && (!team || p.team === team) &&
+      (!fl || p.outlier_level === 'high' || p.outlier_level === 'medium') && (!ed || S.edits.has(String(p.id))) && (!pr || p.priced || S.edits.has(String(p.id))))
+      .sort((a, b) => (num(b.value_if_out_pts) ?? -9) - (num(a.value_if_out_pts) ?? -9));
+  }
+  const PCOLS = [['Player', 'p-name'], ['Team', 'p-team'], ['Rating', 'p-rat n'], ['Minutes', 'p-num n'], ['If out', 'p-num n'], ['Source', 'p-src'], ['Check', 'p-check'],
+    ['My rating', 'p-in n'], ['My minutes', 'p-in n'], ['If out (mine)', 'p-num n'], ['My note', 'p-note']];
+  function renderPlayers() {
+    const t = $('players-table'); t.replaceChildren(); pRows = new Map();
+    const list = filtered();
+    t.append(el('thead', {}, el('tr', {}, ...PCOLS.map(([h, c]) => el('th', { class: c, text: h })))));
+    const tb = el('tbody'); t.append(tb);
+    if (!list.length) { tb.append(el('tr', {}, el('td', { colspan: '11', class: 'empty', text: 'No players match these filters.' }))); roles(t); return; }
+    for (const p of list) tb.append(playerRow(p));
+    roles(t);
+  }
+  const phrases = (s) => String(s || '').split(/(?<=[,·]) /).flatMap((t, i) => [i ? ' ' : null, el('span', { class: 'ph', text: t })]).filter((x) => x != null);
+  function playerRow(p) {
+    const pid = String(p.id), e = S.edits.get(pid) || {};
+    const mk = (field, opts) => {
+      const i = el('input', Object.assign({ class: 'cell' + (opts.text ? ' text' : '') + (e[field] != null && e[field] !== '' ? ' edited' : ''), id: `e-${field}-${pid}`, 'aria-label': `${p.name} ${opts.label}` }, opts.attrs || {}));
+      i.value = e[field] != null ? e[field] : ''; i.placeholder = opts.ph || ''; i.disabled = !S.canWrite;
+      i.addEventListener('change', () => saveEdit(pid, p, field, opts.text ? i.value.trim() : num(i.value)));
+      return i;
+    };
+    const myR = num(e.rating), myM = num(e.minutes);
+    const mine = (myR != null || myM != null) ? winexValue(myR ?? num(p.rating), myM ?? num(p.expected_minutes)) : null;
+    const name = el('button', { type: 'button', class: 'btn linkbtn', text: p.name });
+    const tr = el('tr', {},
+      el('td', { class: 'p-name' }, name, p.in_database === false ? el('span', { class: 'pill', text: 'not on a roster' }) : null),
+      el('td', { class: 'p-team', text: p.team || '' }),
+      el('td', { class: 'p-rat n' }, el('span', { text: sg(num(p.rating), 2) }), floored(p.rating) ? el('span', { class: 'pill quiet', title: 'The line guess uses the floor for this player', text: `line uses ${sg(floorOf(), 1)}` }) : null),
+      el('td', { class: 'p-num n', text: f1(p.expected_minutes) }),
+      el('td', { class: 'p-num n', text: p.priced ? f2(p.value_if_out_pts) : (p.value_if_out_pts != null ? `(${f2(p.value_if_out_pts)})` : '') }),
+      el('td', { class: 'p-src muted' }, el('span', {}, ...phrases(p.rating_tier))),
+      el('td', { class: 'p-check' }, p.outlier_level === 'high' || p.outlier_level === 'medium' ? el('span', { class: 'pill flag', text: p.outlier_level }) : null, p.existing_override ? el('span', { class: 'pill', text: 'override' }) : null),
+      el('td', { class: 'p-in n' }, mk('rating', { label: 'my rating', ph: f2(p.rating), attrs: { type: 'number', step: '0.1', inputmode: 'decimal' } })),
+      el('td', { class: 'p-in n' }, mk('minutes', { label: 'my minutes', ph: f1(p.expected_minutes), attrs: { type: 'number', step: '0.5', min: '0', max: '48', inputmode: 'decimal' } })),
+      el('td', { class: 'p-num n', text: mine != null ? f2(mine) : '' }),
+      el('td', { class: 'p-note' }, mk('note', { label: 'my note', text: true, ph: 'why' })));
+    const detail = el('tr', { hidden: true, class: 'detail' }, el('td', { colspan: '11' }, playerDetail(p)));
+    name.addEventListener('click', () => { detail.hidden = !detail.hidden; });
+    const frag = document.createDocumentFragment(); frag.append(tr, detail);
+    pRows.set(pid, tr);
+    return frag;
+  }
+  function playerDetail(p) {
+    const d = el('div', { style: 'display:grid; gap:4px; padding:4px 0;' });
+    d.append(el('p', { text: p.how || '' }));
+    d.append(el('p', { class: 'muted', text: `Sources: ${p.sources || '—'}` }));
+    const alt = [['EPM only', p.value_if_epm_only], ['JAYLEN only', p.value_if_jaylen_only], ['DARKO only', p.value_if_darko_only]].filter(([, v]) => v != null).map(([k, v]) => `${k} ${f2(v)}`).join(' · ');
+    if (alt) d.append(el('p', { class: 'muted', text: `If out, by source alone: ${alt}` }));
+    if (p.in_game_out_at_half_margin_pts != null) d.append(el('p', { class: 'muted', text: `Leaves at halftime of a close game: ${f2(p.in_game_out_at_half_margin_pts)} pts of margin; with 6:00 left in Q4: ${f2(p.in_game_out_q4_6min_margin_pts)}.` }));
+    if (p.existing_override) d.append(el('p', { text: `Existing override: ${p.existing_override}` }));
+    (p.outlier_reasons || []).forEach((r) => d.append(el('p', { class: 'muted', text: `Check: ${r}` })));
+    if (p.tonight && p.tonight.game) {
+      const gp = S.games.flatMap((g) => Object.values(g.teams || {}).flatMap((t) => t.players || [])).find((x) => String(x.player_id) === String(p.id));
+      const c = gp ? chanceOf(gp) : 1;
+      d.append(el('p', { class: 'muted', text: c < 1 && gp.minutes_if_plays != null
+        ? `Tonight: ${p.tonight.game}, ${p.tonight.status} (${Math.round(c * 100)}% chance he plays), ${f1(gp.minutes_if_plays)} min if he plays`
+        : `Tonight: ${p.tonight.game}, ${f1(p.tonight.minutes)} min, ${p.tonight.status}` }));
+    }
+    return d;
+  }
+
+  // ---------- writes ----------
+  const queue = new Map();
+  function serial(key, fn) { const prev = queue.get(key) || Promise.resolve(); const next = prev.then(fn, fn); queue.set(key, next.catch(() => {})); return next; }
+  function saveEdit(pid, p, field, value) {
+    if (!S.db) return;
+    const cur = { ...(S.edits.get(pid) || {}) };
+    if (value == null || value === '') delete cur[field]; else cur[field] = value;
+    const has = ['rating', 'minutes', 'note'].some((k) => cur[k] != null && cur[k] !== '');
+    status('Saving…');
+    serial('e' + pid, async () => {
+      try {
+        const ref = S.db.doc('edits/' + pid);
+        if (!has) await ref.delete();
+        else await ref.set({ rating: cur.rating ?? null, minutes: cur.minutes ?? null, note: cur.note ?? '', name: p.name, team: p.team || '', at: new Date().toISOString() });
+        status('Saved.');
+      } catch (err) { status(err && err.code === 'invalid_argument' ? "You can view this page but not change it." : 'Could not save that edit. Try again.', true); }
+    });
+  }
+  function saveGame(gid, patch) {
+    if (!S.db) return;
+    const date = (S.current && S.current.slate_date) || '';
+    const cur = { date, game_id: gid, minutes: {}, use_tweaks: false, ...(S.mEdits.get(gid) || {}), ...patch, at: new Date().toISOString() };
+    status('Saving…');
+    serial('g' + gid, async () => {
+      try { await S.db.doc(`minute_edits/${date}__${gid}`).set(cur); status('Saved.'); }
+      catch (err) { status(err && err.code === 'invalid_argument' ? "You can view this page but not change it." : 'Could not save that change. Try again.', true); }
+    });
+  }
+
+  // ---------- how it works ----------
+  function renderMd(target, md) {
+    target.replaceChildren();
+    const inline = (txt) => {
+      const frag = document.createDocumentFragment();
+      String(txt).split(/(\*\*[^*]+\*\*|`[^`]+`)/g).forEach((part) => {
+        if (!part) return;
+        if (part.startsWith('**')) frag.append(el('b', { text: part.slice(2, -2) }));
+        else if (part.startsWith('`')) frag.append(el('code', { text: part.slice(1, -1) }));
+        else frag.append(document.createTextNode(part));
+      });
+      return frag;
+    };
+    const lines = String(md || '').split('\n');
+    let ul = null, tbl = null;
+    const flush = () => { ul = null; tbl = null; };
+    for (const raw of lines) {
+      const line = raw.replace(/\s+$/, '');
+      if (!line.trim()) { flush(); continue; }
+      let m;
+      if ((m = line.match(/^(#{1,4})\s+(.*)/))) { flush(); target.append(el(m[1].length <= 2 ? 'h2' : 'h3', {}, inline(m[2]))); continue; }
+      if (/^\s*\|/.test(line)) {
+        if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) continue;
+        const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        if (!tbl) { tbl = el('table', { class: cells.length > 4 ? 'wide' : null, style: `--ncols: ${cells.length}` }); const box = el('div', { class: 'tablebox' }, tbl); target.append(box); tbl.append(el('tr', {}, ...cells.map((c) => el('th', {}, inline(c))))); }
+        else tbl.append(el('tr', {}, ...cells.map((c) => el('td', { class: 'wrap' }, inline(c)))));
+        continue;
+      }
+      if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (!ul) { ul = el('ul'); target.append(ul); } ul.append(el('li', {}, inline(m[1]))); continue; }
+      flush(); target.append(el('p', {}, inline(line)));
+    }
+  }
+
+  // ---------- render all ----------
+  function renderAll() {
+    renderLinesHead(); renderGames();
+    const teams = [...new Set([...S.players.values()].map((p) => p.team).filter(Boolean))].sort();
+    const sel = $('p-team'), keep = sel.value;
+    if (sel.options.length !== teams.length + 1) { sel.replaceChildren(el('option', { value: '', text: 'All teams' }), ...teams.map((t) => el('option', { value: t, text: t }))); sel.value = keep; }
+    if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('#players-table')) renderPlayers();
+    if (S.cfg) { renderMd($('how-formula'), S.cfg.formula_md); renderMd($('how-model'), S.cfg.model_md); }
+    if (tipFor && !tipFor.isConnected) hideTip();
+  }
+  let pending = false;
+  const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; const a = document.activeElement; const inGame = a && a.closest && a.closest('.gamepanel') && a.matches && a.matches('input[type=number], select, [data-tip]'); if (inGame) { a.addEventListener('blur', schedule, { once: true }); return; } renderAll(); }); };
+  $('players-table').addEventListener('focusout', () => setTimeout(schedule, 0));
+  ['p-search', 'p-team', 'p-flagged', 'p-edited', 'p-priced'].forEach((id) => $(id).addEventListener(id === 'p-search' ? 'input' : 'change', renderPlayers));
+
+  // ---------- data ----------
+  (async () => {
+    const db = await window.claude?.use?.('db');
+    const user = await window.claude?.use?.('user');
+    if (!db) { status('This link is missing its key. Open the full link (it ends with # and a long code).', true); return; }
+    S.db = db;
+    try { const can = user && user.can ? await user.can('data.write') : null; if (can === false) S.canWrite = false; } catch (e) {}
+    const err = () => status('The page lost its connection to its data. Reload to try again.', true);
+    db.doc('config/model').onSnapshot((s) => { S.cfg = s.exists ? s.data() : null; schedule(); }, err);
+    db.collection('players').onSnapshot((q) => { S.players = new Map(); q.docs.forEach((d) => { const b = d.data() || {}; (b.players || []).forEach((p) => S.players.set(String(p.id), p)); }); schedule(); }, err);
+    db.collection('edits').onSnapshot((q) => { S.edits = new Map(q.docs.map((d) => [d.id, d.data() || {}])); schedule(); }, err);
+    db.collection('minute_edits').onSnapshot((q) => { S.mEdits = new Map(); q.docs.forEach((d) => { const b = d.data() || {}; if (!S.current || b.date === S.current.slate_date) S.mEdits.set(b.game_id, b); }); schedule(); }, err);
+    let unsubGames = null, unsubSlate = null;
+    db.doc('config/current').onSnapshot((s) => {
+      S.current = s.exists ? s.data() : null; schedule();
+      if (unsubGames) unsubGames();
+      if (unsubSlate) unsubSlate();
+      unsubGames = unsubSlate = null;
+      if (S.current && S.current.slate_date) {
+        unsubGames = db.collection(`slates/${S.current.slate_date}/games`).onSnapshot((q) => { S.games = q.docs.map((d) => d.data()).filter(Boolean); schedule(); }, err);
+        unsubSlate = db.doc(`slates/${S.current.slate_date}`).onSnapshot((d) => { S.slate = d.exists ? d.data() : null; schedule(); }, err);
+      } else S.slate = null;
+    }, err);
+    if (!S.canWrite) status('You can view this page but not change it.');
+  })();
+})();
+</script>
+</html>
